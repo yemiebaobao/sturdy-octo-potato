@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AI Token 充值站</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{max-width:1000px;margin:30px auto;padding:0 20px;font-family:system-ui}
+h1{text-align:center;margin-bottom:40px;color:#222}
+.card{border:1px solid #eee;border-radius:12px;padding:20px;margin:10px;display:inline-block;width:300px;text-align:center}
+.card h3{font-size:20px;margin-bottom:10px}
+.card p{color:#666;font-size:16px;margin-bottom:15px}
+button{background:#0070f3;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:15px}
+button:hover{background:#005cc5}
+#msg{margin-top:30px;text-align:center;font-size:16px;color:#d32f2f}
+</style>
+</head>
+<body>
+<h1>AI Token 充值套餐</h1>
+<div class="card">
+  <h3>10万Token</h3>
+  <p>价格：$5</p >
+  <button onclick="createOrder(100000,5)">立即购买</button>
+</div>
+<div class="card">
+  <h3>50万Token</h3>
+  <p>价格：$20</p >
+  <button onclick="createOrder(500000,20)">立即购买</button>
+</div>
+<div id="msg"></div>
+<script>
+const API_BASE = window.location.origin;
+async function createOrder(tokenNum,price){
+  document.getElementById("msg").innerText = "创建订单中...";
+  try{
+    const res = await fetch(`${API_BASE}/api/create-order`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({tokenNum,price})
+    })
+    const data = await res.json();
+    if(data.url){
+      window.location.href = data.url;
+    }else{
+      document.getElementById("msg").innerText = data.msg || "创建订单失败";
+    }
+  }catch(err){
+    document.getElementById("msg").innerText = "网络请求异常，请重试";
+  }
+}
+</script>
+</body>
+</html>
